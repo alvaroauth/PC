@@ -1,6 +1,6 @@
 # Patrones de solución — Rendezvous (ADA)
 
-Patrones que se repiten en los parciales de Memoria Distribuida (MD) y en la Práctica 5, ordenados **de más a menos frecuente**.
+Patrones que se repiten en los parciales de Memoria Distribuida (MD) y en la Práctica 5, ordenados **de más a menos frecuente, con mucho más peso para lo que se tomó en 2024–2026**.
 
 Fuentes: parciales y recuperatorios 2014–2026 (soluciones oficiales de la cátedra + resoluciones de [MatiasGuaymas/PC](https://github.com/MatiasGuaymas/PC) y [fededobal/pc](https://github.com/fededobal/pc)), Práctica 5 y Explicación Práctica 5.
 
@@ -8,22 +8,22 @@ Fuentes: parciales y recuperatorios 2014–2026 (soluciones oficiales de la cát
 
 ## Resumen de frecuencia
 
-| #   | Patrón                                                                      | Apariciones en parciales | Últimas apariciones                                  |
-| --- | --------------------------------------------------------------------------- | ------------------------ | ---------------------------------------------------- |
-| 1   | Prioridades con un entry por tipo + `'count`                                | ~10                      | 10/11/2025 (los 2 temas), 15/12/2025, 09/12/2024     |
-| 2   | Coordinador que reparte y junta resultados (`2*N` select)                   | ~6                       | 01/12/2025, 18/06/2025, 04/11/2024, 26/06/2024       |
-| 3   | Cliente que se cansa / reintenta (`or delay`, `else`, contador de intentos) | ~7                       | 25/11/2024, 2023, 2022, 2021                         |
-| 4   | Administrador de recurso con capacidad (entrar / salir con `when`)          | 3 + Práctica 1           | 15/12/2025, 13/12/2022                               |
-| 5   | Intermediario entre clientes y varios servidores (accept anidado + ids)     | 2 + Explicación          | 10/06/2026, 01/07/2021                               |
-| 6   | Timer ("durante X minutos")                                                 | Práctica 3 + tips        | Pocas veces en parciales, pero es "el caso especial" |
+| #   | Patrón                                                                      | 2024–2026 | Total en parciales     | Últimas apariciones                                  |
+| --- | --------------------------------------------------------------------------- | --------- | ---------------------- | ---------------------------------------------------- |
+| 1   | Prioridades con un entry por tipo + `'count`                                | 4         | ~10                    | 10/11/2025 (los 2 temas), 15/12/2025, 09/12/2024     |
+| 2   | Coordinador que reparte y junta resultados (`2*N` select)                   | 4         | ~6                     | 01/12/2025, 18/06/2025, 04/11/2024, 26/06/2024       |
+| 3   | Cliente que se cansa / reintenta (`or delay`, `else`, contador de intentos) | 1         | ~7                     | 25/11/2024, 2023, 2022, 2021                         |
+| 4   | Administrador de recurso con capacidad (entrar / salir con `when`)          | 1         | 3 + Práctica 5 ej. 1   | 15/12/2025, 13/12/2022                               |
+| 5   | Intermediario entre clientes y varios servidores (accept anidado + ids)     | 1         | 2 + Explicación        | 10/06/2026, 01/07/2021                               |
+| 6   | Timer ("durante X minutos")                                                 | 0         | Práctica 5 ej. 3 + tips | Pocas veces en parciales, pero es "el caso especial" |
 
-**Tendencia 2024–2026:** prioridades y coordinador reparte/junta son los que más se toman. Varios enunciados recientes agregan **"todas las tareas deben finalizar"**, así que hay que contar con `for` en vez de `loop` infinito.
+**Tendencia 2024–2026:** prioridades y coordinador reparte/junta son los que más se toman (4 veces cada uno). Los patrones 3, 4 y 5 salieron una vez cada uno, y el último parcial (10/06/2026) tomó el intermediario. Varios enunciados recientes agregan **"todas las tareas deben finalizar"**, así que hay que contar con `for` en vez de `loop` infinito.
 
 ---
 
 ## 0. Patrón base: cliente–servidor en un solo rendezvous
 
-Todos los demás patrones se construyen sobre este. **Si el cliente no hace nada entre pedir y recibir, se resuelve todo en el cuerpo del accept** y se devuelve en un parámetro `OUT`.
+Todos los demás patrones se construyen sobre este (Explicación ej. 1). **Si el cliente no hace nada entre pedir y recibir, se resuelve todo en el cuerpo del accept** y se devuelve en un parámetro `OUT`.
 
 ```ada
 Procedure Base is
@@ -61,7 +61,7 @@ End Base;
 
 **Cuándo:** "atiende por orden de llegada **pero con prioridad**" (embarazadas > ancianos > resto, urgencia > internación > ambulatorio, premium > regular, etc.).
 
-**Ejemplos:** Hospital y Aeropuerto (10/11/2025), Maratón (09/12/2024), Cajero con boletas (04/12/2023), Banco premium/regular (2022 y 2021), Negocio (15/07/2021), Venta de entradas (08/11/2021).
+**Ejemplos:** Hospital y Aeropuerto (10/11/2025), Maratón (09/12/2024), Cajero con boletas (04/12/2023), Banco premium/regular (2022 y 2021), Negocio (15/07/2021), Venta de entradas (08/11/2021), Explicación ej. 3.
 
 **Un entry por cada nivel de prioridad**. El cliente elige a cuál llamar con un `if`. El servidor usa `when (MasPrioritario'count = 0)` para habilitar los de menor prioridad.
 
@@ -217,16 +217,16 @@ End Coordinador;
 
 **Cuándo:** "espera a lo sumo X minutos", "si no es atendido inmediatamente se retira", "vuelve a intentar", "después de K intentos se va".
 
-**Ejemplos:** UP16 pacientes/ansiosos (25/11/2024), Lectores/escritores (13/12/2022), Banco (2022 y 2021), Entradas (08/11/2021), Negocio (15/07/2021), Cotizaciones a 20 APIs (13/11/2023), Práctica 5 ej. 2, 3, 4, 5 y 9.
+**Ejemplos:** UP16 pacientes/ansiosos (25/11/2024), Lectores/escritores (13/12/2022), Banco (2022 y 2021), Entradas (08/11/2021), Negocio (15/07/2021), Cotizaciones a 20 APIs (13/11/2023), Práctica 5 ej. 2, 3, 4, 5 y 9, Explicación ej. 2.
 
 El **servidor no cambia**: la lógica está toda en el cliente.
 
-| Enunciado | Código |
-|---|---|
-| Espera a lo sumo X | `select S.E(...); or delay X; null; end select;` |
-| Si no lo atienden ya, se va | `select S.E(...); else null; end select;` |
-| Reintenta hasta lograrlo | `while (not ok) loop select S.E(...); ok := true; or delay X; null; end select; end loop;` |
-| Reintenta como máximo K veces | ver abajo |
+| Enunciado                     | Código                                                                                     |
+| ----------------------------- | ------------------------------------------------------------------------------------------ |
+| Espera a lo sumo X            | `select S.E(...); or delay X; null; end select;`                                           |
+| Si no lo atienden ya, se va   | `select S.E(...); else null; end select;`                                                  |
+| Reintenta hasta lograrlo      | `while (not ok) loop select S.E(...); ok := true; or delay X; null; end select; end loop;` |
+| Reintenta como máximo K veces | ver abajo                                                                                  |
 
 ```ada
 Task Body Cliente is

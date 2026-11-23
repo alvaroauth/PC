@@ -32,14 +32,14 @@ Un semáforo se usa de una de estas tres formas, según el valor inicial:
 
 ## Resumen de frecuencia
 
-| #   | Patrón                                                                          | 2024–2026      | Total en parciales       | Últimas apariciones                                                    |
-| --- | ------------------------------------------------------------------------------- | -------------- | ------------------------ | ---------------------------------------------------------------------- |
-| 1   | Workers colaborativos (bolsa de tareas o vector repartido) + "el último informa" | 7              | ~10                      | 05/10/2026 T1, 06/10/2025 (los 2 temas), 14/05/2025 (los 3 temas), 25/11/2024 |
-| 2   | Cliente–servidor con cola compartida (contador de pedidos + semáforos privados) | 5              | ~10                      | 06/05/2026, 06/10/2025 (los 2 temas), 07/10/2024, 26/06/2024           |
-| 3   | Recurso de a uno por orden de llegada sin coordinador (passing the baton)       | 5              | ~8                       | 05/10/2026 T2, 14/05/2025 (los 3 temas), 09/12/2024                    |
-| 4   | Barrera                                                                         | 2 (combinada)  | ~6                       | 06/05/2026, 05/10/2026 T1 (al final), 13/12/2022, 2021, 2020           |
-| 5   | Un proceso que habilita de a uno (la abuela)                                    | 0              | 1 + Explicación          | 25/11/2021                                                             |
-| 6   | Productor / consumidor con buffer limitado                                      | 0              | 1 + Práctica 2 ej. 5 y 9 | 2022                                                                   |
+| #   | Patrón                                                                           | 2024–2026     | Total en parciales       | Últimas apariciones                                                           |
+| --- | -------------------------------------------------------------------------------- | ------------- | ------------------------ | ----------------------------------------------------------------------------- |
+| 1   | Workers colaborativos (bolsa de tareas o vector repartido) + "el último informa" | 7             | ~10                      | 05/10/2026 T1, 06/10/2025 (los 2 temas), 14/05/2025 (los 3 temas), 25/11/2024 |
+| 2   | Cliente–servidor con cola compartida (contador de pedidos + semáforos privados)  | 5             | ~10                      | 06/05/2026, 06/10/2025 (los 2 temas), 07/10/2024, 26/06/2024                  |
+| 3   | Recurso de a uno por orden de llegada sin coordinador (passing the baton)        | 5             | ~8                       | 05/10/2026 T2, 14/05/2025 (los 3 temas), 09/12/2024                           |
+| 4   | Barrera                                                                          | 2 (combinada) | ~6                       | 06/05/2026, 05/10/2026 T1 (al final), 13/12/2022, 2021, 2020                  |
+| 5   | Un proceso que habilita de a uno (la abuela)                                     | 0             | 1 + Explicación          | 25/11/2021                                                                    |
+| 6   | Productor / consumidor con buffer limitado                                       | 0             | 1 + Práctica 2 ej. 5 y 9 | 2022                                                                          |
 
 **Tendencia 2024–2026:** en todas las fechas el ejercicio de semáforos fue uno de los tres primeros patrones. Desde 2025 cada tema trae **workers colaborativos** ("W workers trabajan colaborativamente…", con una cola o un vector) junto con **de a uno por orden de llegada con "sólo los procesos X"** (passing the baton) o con un **cliente–servidor de un solo servidor**. La novedad de 2026 fue la **prioridad por antigüedad** en el passing the baton (cola ordenada). La barrera casi nunca sale sola: aparece al principio ("cuando llegaron todos") o al final ("todos imprimen").
 

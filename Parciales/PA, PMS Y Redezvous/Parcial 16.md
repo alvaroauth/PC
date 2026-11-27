@@ -1,0 +1,7 @@
+**Parcial – 01/07/2021 ATIC**
+
+> El documento solo trae los ejercicios 2 y 3 de este parcial.
+
+**2. Resolver el siguiente problema con Pasaje de Mensajes Asincrónicos (PMA). En una empresa de software hay _3 programadores_ que deben arreglar errores informados por _N clientes_. Los clientes continuamente están trabajando, y cuando encuentran un error envían un reporte a la empresa para que lo corrija (no tienen que esperar a que se resuelva). Los programadores resuelven los reclamos de acuerdo al orden de llegada, y si no hay reclamos pendientes trabajan durante una hora en otros programas. _Nota:_ los procesos no deben terminar (trabajan en un loop infinito); suponga que hay una función _ResolverError_ que simula que un programador está resolviendo un reporte de un cliente, y otra _Programar_ que simula que está trabajando en otro programa.**
+
+**3. Resolver el siguiente problema con ADA. Hay un sitio web para identificación genética que resuelve pedidos de _N clientes_. Cada cliente trabaja continuamente de la siguiente manera: genera la secuencia de ADN, la envía al sitio web para evaluar y espera el resultado; después de esto puede comenzar a generar la siguiente secuencia de ADN. Para resolver estos pedidos el sitio web cuenta con _5 servidores_ idénticos que atienden los pedidos de acuerdo al orden de llegada (cada pedido es atendido por un único servidor). _Nota:_ maximizar la concurrencia. Suponga que los servidores tienen una función _ResolverAnálisis_ que recibe la secuencia de ADN y devuelve un entero con el resultado.**

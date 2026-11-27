@@ -1,0 +1,9 @@
+**Parcial – 08/11/2021**
+
+> El documento solo trae los ejercicios 2 y 3 de este parcial.
+
+**2. Resolver con PASAJE DE MENSAJES ASINCRÓNICOS (PMA) el siguiente problema. Se debe simular la atención en un banco con _3 cajas_ para atender a _N clientes_ que pueden ser _especiales_ (son las embarazadas y los ancianos) o _regulares_. Cuando el cliente llega al banco se dirige a la caja con menos personas esperando y se queda ahí hasta que lo terminan de atender y le dan el comprobante de pago. Las cajas atienden a las personas que van a ella de acuerdo al orden de llegada pero dando prioridad a los clientes especiales; cuando terminan de atender a un cliente le debe entregar un comprobante de pago. _Nota:_ maximizar la concurrencia.**
+
+**3. Resolver con ADA el siguiente problema. Simular la venta de entradas a un evento musical por medio de un portal web. Hay _N clientes_ que intentan comprar una entrada para el evento; los clientes pueden ser _regulares o especiales_ (clientes que están asociados al sponsor del evento). Cada _cliente especial_ hace un pedido al portal y espera hasta ser atendido; cada _cliente regular_ hace un pedido y si no es atendido antes de los 5 minutos, vuelve a hacer el pedido siguiendo el mismo patrón (espera a lo sumo 5 minutos y si no lo vuelve a intentar) hasta ser atendido. Después de ser atendido, si consiguió comprar la entrada, debe imprimir el comprobante de la compra.**
+**El portal tiene _E entradas_ para vender y atiende los pedidos de acuerdo al orden de llegada pero dando prioridad a los Clientes Especiales. Cuando atiende un pedido, si aún quedan entradas disponibles le vende una al cliente que hizo el pedido y le entrega el comprobante.**
+**_Nota:_ no debe modelarse la parte de la impresión del comprobante, sólo llamar a una función _Imprimir(comprobante)_ en el cliente que simulará esa parte; la cantidad E de entradas es mucho menor que la cantidad de clientes (T << C); todas las tareas deben terminar.**

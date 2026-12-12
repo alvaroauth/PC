@@ -28,12 +28,13 @@ Process Organizador {
 	int aux;
 	while (true) {
 		receive aviso(aux);
-		if (not empty(d))
+		if not empty(d) ->
 			receive d(idC, dni);
-		else if (not empty(a))
+		[] empty(d) and not empty(a) ->
 			receive a(idC, dni);
-		else
+		[] empty(d) and empty(a) and not empty(n) ->
 			receive n(idC, dni);
+		fi
 		remera, chip = obtenerRyC(dni);
 		send elementos[idC](remera, chip)
 	}

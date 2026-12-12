@@ -38,13 +38,13 @@ Process Caja {
 	int idP;
 	while (true) {
 		receive aviso();
-		if (not empty(embarazadas)) {
+		if not empty(embarazadas) ->
 			receive embarazadas(idP, b, p);
-		} else if (not empty(menosdecinco)) {
+		[] empty(embarazadas) and not empty(menosdecinco) ->
 			receive menosdecinco(idP, b, p);
-		} else {
+		[] empty(embarazadas) and empty(menosdecinco) and not empty(normal) ->
 			receive normal(idP, b, p);
-		}
+		fi
 		r, v = generarCobro(b, p);
 		send vuelto[idP](r, v);
 	}

@@ -155,7 +155,7 @@ Process Empleado[id: 0..K-1] {
 
 **Ejemplos:** Análisis con prioridad ALTA/MEDIA/BAJA (10/06/2026), Maratón (25/11/2024), Caja de cobros (18/12/2023), Banco con 3 cajas (08/11/2021), Gimnasio (2014), Práctica 4 ej. 5b, Explicación ej. 6.
 
-**Idea:** **un canal por prioridad**, y el cliente elige a cuál mandar con un `if`. El servidor revisa los canales de mayor a menor prioridad con `empty`. Para no hacer busy waiting se agrega un **canal de aviso**: el cliente manda su pedido y **después** el aviso, y el servidor se bloquea esperando avisos.
+**Idea:** **un canal por prioridad**, y el cliente elige a cuál mandar con un `if`. El servidor elige el canal con un **`if` no determinístico** (así lo pide la cátedra) cuyas guardas preguntan `empty`: cada guarda exige que los canales de mayor prioridad estén vacíos. Para no hacer busy waiting se agrega un **canal de aviso**: el cliente manda su pedido y **después** el aviso, y el servidor se bloquea esperando avisos.
 
 ```c
 chan alta(int, texto);
@@ -178,17 +178,32 @@ Process Servidor {
     int idC; texto dato;
     while (true) {
         receive aviso();             // se bloquea: no hay busy waiting
-        if (not empty(alta))       receive alta(idC, dato);
-        else if (not empty(media)) receive media(idC, dato);
-        else                       receive baja(idC, dato);
+        if not empty(alta) ->
+               receive alta(idC, dato);
+        [] empty(alta) and not empty(media) ->
+               receive media(idC, dato);
+        [] empty(alta) and empty(media) and not empty(baja) ->
+               receive baja(idC, dato);
+        fi
         send respuesta[idC](resolver(dato));
     }
 }
 ```
 
 **Claves:**
-- **El aviso va después del pedido.** Cuando el servidor recibe un aviso, seguro hay un mensaje en algún canal. Por eso el último `else` hace `receive` sin preguntar `empty`: nunca se bloquea.
+- **Las guardas se excluyen entre sí.** El `if` elige al azar entre las guardas verdaderas, así que cada una repite que las de mayor prioridad están vacías. Si la de `media` no preguntara `empty(alta)`, podría atender un MEDIA habiendo un ALTA.
+- **El aviso va después del pedido.** Cuando el servidor recibe un aviso, seguro hay un mensaje en algún canal, así que al menos una guarda es verdadera (si ninguna lo fuera, el `if` terminaría sin efecto y se perdería el aviso) y ningún `receive` se bloquea.
 - Hay un aviso por pedido, así que nunca hay más avisos que pedidos.
+- **Sin `if` no determinístico** (con `if`/`else` común) se pregunta **empezando por la prioridad más baja**:
+
+  ```c
+  receive aviso();
+  if (empty(alta) and empty(media)) receive baja(idC, dato);
+  else if (empty(alta))             receive media(idC, dato);
+  else                              receive alta(idC, dato);
+  ```
+
+  Ningún `receive` se bloquea: si se llega a `baja`, alta y media estaban vacías y el pedido del aviso tiene que estar en baja; si se llega a `media`, alta estaba vacía en las dos preguntas y el pedido está en media; si se llega al último `else`, alta no está vacía.
 - Truco: si `obtenerPrioridad()` ya devuelve 0, 1 o 2, se puede usar `chan pedidos[3](int, texto)` y mandar a `pedidos[prioridad]` sin el `if` (como Dobal).
 - Sin canal de aviso (`while (true)` + `if` con `empty` en cada opción) también es válido, pero hace busy waiting. La cátedra lo acepta y muestra el aviso como mejora (solución oficial del 25/11/2024).
 - ❌ Un solo canal con el tipo adentro (`pedidos(id, tipo, dato)`) **no sirve**: distingue el tipo, pero no le da prioridad (Explicación ej. 6).
@@ -203,8 +218,11 @@ Process Coordinador {
     while (true) {
         receive libre(idS);          // espera un servidor libre...
         receive aviso();             // ...y al menos un pedido
-        if (not empty(alta)) receive alta(idC, dato);
-        else                 receive baja(idC, dato);
+        if not empty(alta) ->
+               receive alta(idC, dato);
+        [] empty(alta) and not empty(baja) ->
+               receive baja(idC, dato);
+        fi
         send siguiente[idS](idC, dato);
     }
 }
@@ -212,14 +230,19 @@ Process Coordinador {
 
 ### Variante: además hace otra cosa si no hay pedidos
 
-Es lo que hace la resolución del 10/06/2026. No se puede bloquear en el aviso: pregunta `empty` en todos los canales y, si están todos vacíos, hace la otra tarea.
+Es lo que hace la resolución del 10/06/2026. No se puede bloquear en el aviso: pregunta `empty` en todos los canales y, si están todos vacíos, hace la otra tarea (una guarda más).
 
 ```c
 while (true) {
-    if (not empty(alta))       { receive alta(idC, dato);  send respuesta[idC](resolver(dato)); }
-    else if (not empty(media)) { receive media(idC, dato); send respuesta[idC](resolver(dato)); }
-    else if (not empty(baja))  { receive baja(idC, dato);  send respuesta[idC](resolver(dato)); }
-    else                       delay(600);
+    if not empty(alta) ->
+           receive alta(idC, dato);  send respuesta[idC](resolver(dato));
+    [] empty(alta) and not empty(media) ->
+           receive media(idC, dato); send respuesta[idC](resolver(dato));
+    [] empty(alta) and empty(media) and not empty(baja) ->
+           receive baja(idC, dato);  send respuesta[idC](resolver(dato));
+    [] empty(alta) and empty(media) and empty(baja) ->
+           delay(600);
+    fi
 }
 ```
 
@@ -353,15 +376,15 @@ Process Coordinador {
     int idC, idCaja;
     while (true) {
         receive aviso();
-        if (not empty(liberarCaja)) {            // primero las salidas: así la cuenta está al día
-            receive liberarCaja(idCaja);
-            cant[idCaja]--;
-        } else {
-            receive pedirCaja(idC);
-            idCaja = posicionDelMinimo(cant);
-            cant[idCaja]++;
-            send cajaAsignada[idC](idCaja);
-        }
+        if not empty(liberarCaja) ->             // primero las salidas: así la cuenta está al día
+               receive liberarCaja(idCaja);
+               cant[idCaja]--;
+        [] empty(liberarCaja) and not empty(pedirCaja) ->
+               receive pedirCaja(idC);
+               idCaja = posicionDelMinimo(cant);
+               cant[idCaja]++;
+               send cajaAsignada[idC](idCaja);
+        fi
     }
 }
 
@@ -375,7 +398,7 @@ Process Caja[id: 0..4] {
 ```
 
 **Claves:**
-- Es el mismo truco del aviso del patrón 2: hay un aviso por cada mensaje (`pedirCaja` o `liberarCaja`), así que el `else` nunca se bloquea.
+- Es el mismo truco del aviso del patrón 2: hay un aviso por cada mensaje (`pedirCaja` o `liberarCaja`), así que siempre hay una guarda verdadera y ningún `receive` se bloquea. Darles prioridad a las salidas es otra vez un `if` no determinístico con guardas excluyentes.
 - **Con prioridad en cada caja** (08/11/2021): cada caja tiene dos filas (`filaEsp[5]` y `filaReg[5]`) y su propio aviso (`avisoCaja[5]`), y elige como en el patrón 2.
 - Las cajas no comparten nada: cada una lee solo su fila.
 
@@ -388,7 +411,7 @@ Process Caja[id: 0..4] {
 3. **Respondé con el id que recibiste**, no con el id propio del proceso.
 4. **Varios servidores que solo atienden:** todos hacen `receive` del mismo canal. No hace falta coordinador.
 5. **`empty` solo con un receptor.** Si leen varios y tienen que hacer otra cosa cuando no hay pedidos, usá un coordinador que responda "VACIO".
-6. **Prioridad:** un canal por tipo, `empty` de mayor a menor y un canal de aviso que se manda **después** del pedido.
+6. **Prioridad:** un canal por tipo, un **`if` no determinístico** con guardas excluyentes (cada una pide que las de mayor prioridad estén vacías) y un canal de aviso que se manda **después** del pedido. Con `if`/`else` común, se pregunta empezando por la prioridad más baja.
 7. **No se puede saber cuántos mensajes tiene un canal.** Si hace falta contar, cuenta un proceso.
 8. **"Todos deben terminar":** `for` con la cantidad exacta. Con varios servidores, el coordinador cuenta y manda "fin".
 9. **`send` no bloquea:** si el que manda tiene que esperar algo, necesita un `receive` después.

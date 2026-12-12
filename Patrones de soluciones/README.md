@@ -33,7 +33,7 @@ Primero hay que decidir si el monitor **es** el recurso (sin orden) o **administ
 
 0. **Base: canal compartido + canal privado de respuesta**: "N clientes atendidos por orden de llegada por el primer empleado libre". El canal ya es la cola, y con varios empleados no hace falta coordinador.
 1. **"Si no hay pedidos, hace otra cosa"**: con un empleado, `if (not empty) ... else delay`; con varios, un coordinador que responde "VACIO".
-2. **Prioridades**: un canal por tipo, `empty` de mayor a menor y un canal de aviso (que se manda después del pedido) para no hacer busy waiting.
+2. **Prioridades**: un canal por tipo, `if` no determinístico con guardas excluyentes sobre `empty` (con `if`/`else` común, preguntando desde la prioridad más baja) y un canal de aviso (que se manda después del pedido) para no hacer busy waiting.
 3. **"Todos los procesos deben terminar"**: `for` con la cantidad exacta; con varios empleados, un coordinador cuenta y manda "fin".
 4. **Barrera "cuando llegaron todos"**: el examen; recibir E avisos, mandar E enunciados y corregir por orden de entrega.
 5. **Coordinador con estado**: "va a la caja con menos gente"; el coordinador lleva un contador por caja (no se toma desde 2021).
